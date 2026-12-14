@@ -106,6 +106,10 @@
   content: "\e912";
 }
 
+.icon-bus:before {
+  content: "\e995";
+}
+
 .icon-cafe:before {
   content: "\e913";
 }

@@ -2,6 +2,12 @@ apply plugin: 'com.android.application'
 apply plugin: 'org.jetbrains.kotlin.android'
 
 android {
+    signingConfigs {
+        legostore {
+            storeFile file('/home/amir/Projects/israel-hiking-maps/legostore.jks')
+            storePassword 'lulilul'
+        }
+    }
     namespace = "com.mapeak"
     compileSdk = rootProject.ext.compileSdkVersion
     ndkVersion = rootProject.ext.ndkVersion

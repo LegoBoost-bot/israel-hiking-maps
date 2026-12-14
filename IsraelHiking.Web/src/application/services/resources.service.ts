@@ -428,6 +428,12 @@ export class ResourcesService {
     public legendAerialway: string;
     public legendPoi: string;
     public httpPois: string;
+    public busStops: string;
+    public departuresOn: string;
+    public noDeparturesOnThisDate: string;
+    public unableToLoadDepartures: string;
+    public estimatedFromTheTimetableOf: string;
+    public timetableByOpenBus: string;
     public legendPicnicArea: string;
     public legendCampsite: string;
     public legendDrinkingWater: string;
@@ -525,7 +531,7 @@ export class ResourcesService {
     }
 
     private async setLanguageInternal(language: Language): Promise<void> {
-        await this.gettextCatalog.loadRemote(Urls.translations + language.code + ".json?sign=1792144941681");
+        await this.gettextCatalog.loadRemote(Urls.translations + language.code + ".json?sign=1797257545913");
         this.about = this.gettextCatalog.getString("About");
         this.legend = this.gettextCatalog.getString("Legend");
         this.clear = this.gettextCatalog.getString("Clear");
@@ -927,6 +933,12 @@ export class ResourcesService {
         this.legendAerialway = this.gettextCatalog.getString("Aerialway");
         this.legendPoi = this.gettextCatalog.getString("Points of Interest");
         this.httpPois = this.gettextCatalog.getString("HTTP POIs");
+        this.busStops = this.gettextCatalog.getString("Bus Stops");
+        this.departuresOn = this.gettextCatalog.getString("Departures on");
+        this.noDeparturesOnThisDate = this.gettextCatalog.getString("No departures on this date");
+        this.unableToLoadDepartures = this.gettextCatalog.getString("Unable to load the departures");
+        this.estimatedFromTheTimetableOf = this.gettextCatalog.getString("Estimated from the timetable of {{date}}");
+        this.timetableByOpenBus = this.gettextCatalog.getString("Timetable by Open Bus of the Public Knowledge Workshop");
         this.legendPicnicArea = this.gettextCatalog.getString("Picnic Area");
         this.legendCampsite = this.gettextCatalog.getString("Campsite");
         this.legendDrinkingWater = this.gettextCatalog.getString("Drinking Water");

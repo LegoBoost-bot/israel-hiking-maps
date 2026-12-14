@@ -75,6 +75,11 @@ export class ToggleHttpPoisVisibilityAction {
     constructor() { }
 }
 
+export class ToggleBusStopsVisibilityAction {
+    public static readonly type = "[Layers] ToggleBusStopsVisibilityAction";
+    constructor() { }
+}
+
 @State({
     name: "layersState",
     defaults: initialState.layersState
@@ -230,6 +235,14 @@ export class LayersReducer {
     public toggleHttpPoisVisibility(ctx: StateContext<LayersState>, _action: ToggleHttpPoisVisibilityAction) {
         ctx.setState(produce(ctx.getState(), lastState => {
             lastState.visibleHttpPois = !lastState.visibleHttpPois;
+            return lastState;
+        }));
+    }
+
+    @Action(ToggleBusStopsVisibilityAction)
+    public toggleBusStopsVisibility(ctx: StateContext<LayersState>, _action: ToggleBusStopsVisibilityAction) {
+        ctx.setState(produce(ctx.getState(), lastState => {
+            lastState.visibleBusStops = !lastState.visibleBusStops;
             return lastState;
         }));
     }

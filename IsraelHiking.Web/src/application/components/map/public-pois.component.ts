@@ -109,6 +109,13 @@ export class PublicPoisComponent implements OnInit {
         this.store.select((state: ApplicationState) => state.layersState.visibleHttpPois).pipe(takeUntilDestroyed(this.destroyRef), skip(1)).subscribe(() => {
             this.poiGeoJsonData.set(this.poiService.getPoisGeoJson());
         });
+        this.store.select((state: ApplicationState) => state.layersState.visibleBusStops).pipe(takeUntilDestroyed(this.destroyRef), skip(1)).subscribe(async (visible) => {
+            if (visible) {
+                const location = this.store.selectSnapshot((s: ApplicationState) => s.locationState);
+                await this.poiService.updateBusStops(this.mapService.getMapBounds(), location.zoom);
+            }
+            this.poiGeoJsonData.set(this.poiService.getPoisGeoJson());
+        });
         this.mapComponent.sourceData.subscribe((sourceData) => {
             if (sourceData.sourceId === this.poisSrouceId) {
                 this.poiGeoJsonData.set(this.poiService.getPoisGeoJson());
@@ -130,9 +137,11 @@ export class PublicPoisComponent implements OnInit {
                     tiles.push({ z, x, y });
                 }
             }
-            if (this.store.selectSnapshot((s: ApplicationState) => s.layersState.visibleHttpPois)) {
-                await this.poiService.updateHttpPois(tiles);
-            }
+            const layersState = this.store.selectSnapshot((s: ApplicationState) => s.layersState);
+            await Promise.all([
+                layersState.visibleHttpPois ? this.poiService.updateHttpPois(tiles) : Promise.resolve(),
+                layersState.visibleBusStops ? this.poiService.updateBusStops(bounds, location.zoom) : Promise.resolve()
+            ]);
             this.poiGeoJsonData.set(this.poiService.getPoisGeoJson());
         });
 

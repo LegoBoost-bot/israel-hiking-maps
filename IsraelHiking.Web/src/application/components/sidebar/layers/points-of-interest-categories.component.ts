@@ -11,8 +11,10 @@ import {
     ExpandGroupAction,
     TogglePoisCategoriesVisibilityAction,
     ToggleCategoryVisibilityAction,
-    ToggleHttpPoisVisibilityAction
+    ToggleHttpPoisVisibilityAction,
+    ToggleBusStopsVisibilityAction
 } from "../../../reducers/layers.reducer";
+import { BusStopsService } from "../../../services/bus-stops.service";
 import { POINTS_OF_INTEREST, POINTS_OF_INTEREST_CATEGORIES } from "../../../reducers/initial-state";
 import type { ApplicationState, Category } from "../../../models";
 
@@ -37,6 +39,10 @@ export class PointsOfInterestCategoriesComponent {
 
     public readonly isHttpPoisVisible = computed(() => this.layersState().visibleHttpPois);
 
+    public readonly isBusStopsVisible = computed(() => this.layersState().visibleBusStops);
+
+    public readonly busStopColor = BusStopsService.ICON_COLOR;
+
     public expand() {
         this.store.dispatch(new ExpandGroupAction(POINTS_OF_INTEREST));
     }
@@ -56,6 +62,10 @@ export class PointsOfInterestCategoriesComponent {
 
     public toggleHttpPoisVisibility() {
         this.store.dispatch(new ToggleHttpPoisVisibilityAction());
+    }
+
+    public toggleBusStopsVisibility() {
+        this.store.dispatch(new ToggleBusStopsVisibilityAction());
     }
 
     public isCategoryVisible(category: Category): boolean {

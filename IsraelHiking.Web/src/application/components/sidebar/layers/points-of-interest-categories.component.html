@@ -32,4 +32,12 @@
       <span>{{resources.httpPois}}</span>
     </button>
   </div>
+  <div class="flex flex-row">
+    <button mat-button class="row-button w-full justify-start!" (click)="toggleBusStopsVisibility()" analyticsOn="click"
+      analyticsCategory="Layers" analyticsLabel="Toggle bus stops visibility">
+      <i class="fa" [ngClass]="{'icon-eye': isBusStopsVisible(), 'icon-eye-slash': !isBusStopsVisible()}"></i>
+      <i class="fa icon-bus" [style.color]="busStopColor"></i>
+      <span>{{resources.busStops}}</span>
+    </button>
+  </div>
 </mat-expansion-panel>

@@ -227,6 +227,7 @@ export const initialState =
             expanded: ["Base Layers", "Overlays", POINTS_OF_INTEREST],
             visiblePoisCategories: POINTS_OF_INTEREST_CATEGORIES.map(c => c.name),
             visibleHttpPois: true,
+            visibleBusStops: true,
             visibleOverlays: []
         },
         shareUrlsState: {

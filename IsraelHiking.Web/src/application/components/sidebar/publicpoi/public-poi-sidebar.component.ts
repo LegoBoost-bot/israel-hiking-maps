@@ -16,6 +16,7 @@ import { Store } from "@ngxs/store";
 
 import { PublicPointOfInterestEditComponent } from "./public-poi-edit.component";
 import { ImageScrollerComponent } from "./image-scroller.component";
+import { BusStopDeparturesComponent } from "./bus-stop-departures.component";
 import { DescriptionComponent } from "../../description.component";
 import { AnalyticsDirective } from "../../../directives/analytics.directive";
 import { DistancePipe } from "../../../pipes/distance.pipe";
@@ -31,6 +32,7 @@ import { SpatialHelper } from "../../../services/spatial.helper";
 import { RunningContextService } from "../../../services/running-context.service";
 import { SidebarService } from "../../../services/sidebar.service";
 import { NavigateHereService } from "../../../services/navigate-here.service";
+import { BusStopsService } from "../../../services/bus-stops.service";
 import { OsmAddressesService } from "../../../services/osm-addresses.service";
 import { TranslationService } from "../../../services/translation.service";
 import { AddPrivatePoiAction } from "../../../reducers/routes.reducer";
@@ -53,7 +55,7 @@ export type SourceImageUrlPair = {
     selector: "public-poi-sidebar",
     templateUrl: "./public-poi-sidebar.component.html",
     encapsulation: ViewEncapsulation.None,
-    imports: [Dir, MatButton, AnalyticsDirective, MatTooltip, MatMenu, MatMenuItem, MatAnchor, CdkCopyToClipboard, MatMenuTrigger, MatProgressSpinner, MatCard, PublicPointOfInterestEditComponent, FormsModule, MatCardHeader, MatCardTitle, NgClass, MatCardContent, ImageScrollerComponent, DistancePipe, DescriptionComponent]
+    imports: [Dir, MatButton, AnalyticsDirective, MatTooltip, MatMenu, MatMenuItem, MatAnchor, CdkCopyToClipboard, MatMenuTrigger, MatProgressSpinner, MatCard, PublicPointOfInterestEditComponent, FormsModule, MatCardHeader, MatCardTitle, NgClass, MatCardContent, ImageScrollerComponent, DistancePipe, DescriptionComponent, BusStopDeparturesComponent]
 })
 export class PublicPoiSidebarComponent implements OnDestroy {
     public readonly isLoading = signal(true);
@@ -100,6 +102,8 @@ export class PublicPoiSidebarComponent implements OnDestroy {
     public readonly isEditable = computed(() => this.fullFeature() && this.fullFeature().properties.poiSource === "OSM");
 
     public readonly isShowSeeAlso = computed(() => this.fullFeature() && this.fullFeature().properties.poiSource !== RouteStrings.COORDINATES && (this.sourceImageUrls().length > 0 || this.getElementOsmAddress() != null));
+
+    public readonly isBusStop = computed(() => this.fullFeature()?.properties.poiSource === BusStopsService.SOURCE);
 
     public readonly isRoute = computed(() => this.fullFeature() && (this.fullFeature().geometry.type === "LineString" ||
         this.fullFeature().geometry.type === "MultiLineString"));

@@ -24,11 +24,13 @@ import { ShareUrlsService } from "./share-urls.service";
 import { GeoJSONUtils } from "./geojson-utils";
 import { GeoJsonParser } from "./geojson.parser";
 import { NakebService } from "./nakeb.service";
+import { BusStopsService } from "./bus-stops.service";
 import { Urls } from "../urls";
 import { LayersReducer } from "../reducers/layers.reducer";
 import { AddToPoiQueueAction, OfflineReducer } from "../reducers/offline.reducer";
 import { ConfigurationReducer } from "../reducers/configuration.reducer";
-import type { ApplicationState, LatLngAltTime } from "../models";
+import type { PoiProperties } from "./osm-tags.service";
+import type { ApplicationState, LatLngAltTime, Bounds } from "../models";
 
 describe("Poi Service", () => {
     beforeEach(() => {
@@ -105,6 +107,13 @@ describe("Poi Service", () => {
                     provide: NakebService,
                     useValue: {
                         getRoute: () => Promise.reject()
+                    }
+                },
+                {
+                    provide: BusStopsService,
+                    useValue: {
+                        getStops: () => Promise.resolve([]),
+                        getStop: () => Promise.reject()
                     }
                 },
                 {
@@ -1320,4 +1329,111 @@ describe("Poi Service", () => {
     it("should return has extra data for feature with mtb:name", inject([PoiService], (poiService: PoiService) => {
         expect(poiService.hasExtraData({ properties: { "mtb:name": "mtb:name" } } as unknown as GeoJSON.Feature, "he")).toBeTruthy();
     }));
+
+    it("Should show the bus stops along with the POIs when they are visible", inject([PoiService, Store, BusStopsService],
+        async (poiService: PoiService, store: Store, busStopsService: BusStopsService) => {
+            store.reset({
+                layersState: {
+                    visiblePoisCategories: ["Water"],
+                    visibleBusStops: true
+                }
+            });
+            busStopsService.getStops = () => Promise.resolve([createBusStop("21521")]);
+
+            await poiService.updateBusStops(createBounds(), BusStopsService.MIN_ZOOM);
+
+            const features = poiService.getPoisGeoJson().features;
+            expect(features.length).toBe(1);
+            expect(features[0].properties.poiId).toBe("BusStop_21521");
+        }
+    ));
+
+    it("Should not show the bus stops when they are hidden", inject([PoiService, Store, BusStopsService],
+        async (poiService: PoiService, store: Store, busStopsService: BusStopsService) => {
+            store.reset({
+                layersState: {
+                    visiblePoisCategories: ["Water"],
+                    visibleBusStops: false
+                }
+            });
+            busStopsService.getStops = () => Promise.resolve([createBusStop("21521")]);
+
+            await poiService.updateBusStops(createBounds(), BusStopsService.MIN_ZOOM);
+
+            expect(poiService.getPoisGeoJson().features.length).toBe(0);
+        }
+    ));
+
+    it("Should not load the bus stops below their minimal zoom", inject([PoiService, Store, BusStopsService],
+        async (poiService: PoiService, store: Store, busStopsService: BusStopsService) => {
+            store.reset({
+                layersState: {
+                    visiblePoisCategories: ["Water"],
+                    visibleBusStops: true
+                }
+            });
+            const getStops = vi.fn().mockResolvedValue([createBusStop("21521")]);
+            busStopsService.getStops = getStops;
+
+            await poiService.updateBusStops(createBounds(), BusStopsService.MIN_ZOOM - 1);
+
+            expect(getStops).not.toHaveBeenCalled();
+            expect(poiService.getPoisGeoJson().features.length).toBe(0);
+        }
+    ));
+
+    it("Should keep the bus stops it has when loading them fails", inject([PoiService, Store, BusStopsService, LoggingService],
+        async (poiService: PoiService, store: Store, busStopsService: BusStopsService, loggingService: LoggingService) => {
+            store.reset({
+                layersState: {
+                    visiblePoisCategories: ["Water"],
+                    visibleBusStops: true
+                }
+            });
+            loggingService.error = vi.fn();
+            busStopsService.getStops = () => Promise.resolve([createBusStop("21521")]);
+            await poiService.updateBusStops(createBounds(), BusStopsService.MIN_ZOOM);
+            busStopsService.getStops = () => Promise.reject(new Error("overpass is down"));
+
+            await poiService.updateBusStops(createBounds(), BusStopsService.MIN_ZOOM);
+
+            expect(poiService.getPoisGeoJson().features.length).toBe(1);
+            expect(loggingService.error).toHaveBeenCalled();
+        }
+    ));
+
+    it("Should get a bus stop by id and source", inject([PoiService, BusStopsService],
+        async (poiService: PoiService, busStopsService: BusStopsService) => {
+            busStopsService.getStop = (code: string) => Promise.resolve(createBusStop(code));
+
+            const feature = await poiService.getBasicInfo("21521", BusStopsService.SOURCE);
+
+            expect(feature.properties.identifier).toBe("21521");
+            expect(feature.properties.poiSource).toBe(BusStopsService.SOURCE);
+        }
+    ));
 });
+
+function createBusStop(code: string): GeoJSON.Feature<GeoJSON.Point, PoiProperties> {
+    return {
+        type: "Feature",
+        geometry: { type: "Point", coordinates: [34.79, 32.06] },
+        properties: {
+            name: "Bus stop " + code,
+            poiSource: BusStopsService.SOURCE,
+            poiId: BusStopsService.SOURCE + "_" + code,
+            identifier: code,
+            poiIcon: "icon-bus",
+            poiIconColor: BusStopsService.ICON_COLOR,
+            poiCategory: "Other",
+            poiGeolocation: { lat: 32.06, lng: 34.79 }
+        } as unknown as PoiProperties
+    };
+}
+
+function createBounds(): Bounds {
+    return {
+        northEast: { lat: 32.07, lng: 34.8 },
+        southWest: { lat: 32.05, lng: 34.78 }
+    };
+}

@@ -50,6 +50,10 @@ export class Urls {
     public static readonly inature = "https://inature.info";
     public static readonly inatureApi = Urls.inature + "/w/api.php";
 
+    public static readonly stride = "https://open-bus-stride-api.hasadna.org.il/";
+    public static readonly strideStops = Urls.stride + "gtfs_stops/list";
+    public static readonly strideRideStops = Urls.stride + "gtfs_ride_stops/list";
+
     public static readonly wikidata = "https://www.wikidata.org";
     public static readonly wikidataEntities = Urls.wikidata + "/w/rest.php/wikibase/v1/entities/items/";
     public static readonly wikimediaCommons = "https://commons.wikimedia.org/";

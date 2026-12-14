@@ -7,5 +7,6 @@ export type LayersState = {
     expanded: string[];
     visiblePoisCategories: string[];
     visibleHttpPois: boolean;
+    visibleBusStops: boolean;
     visibleOverlays: string[];
 };

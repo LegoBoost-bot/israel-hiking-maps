@@ -22,6 +22,7 @@ import { WikidataService } from "./wikidata.service";
 import { ImageAttributionService } from "./image-attribution.service";
 import { OsmTagsService, PoiProperties } from "./osm-tags.service";
 import { HttpPoiService } from "./http-poi.service";
+import { BusStopsService } from "./bus-stops.service";
 import { ShareUrlsService } from "./share-urls.service";
 import { NakebService } from "./nakeb.service";
 import { AddToPoiQueueAction, RemoveFromPoiQueueAction } from "../reducers/offline.reducer";
@@ -37,7 +38,8 @@ import type {
     EditablePublicPointData,
     UpdateablePublicPoiData,
     ShareUrl,
-    PublicRoutesFilter
+    PublicRoutesFilter,
+    Bounds
 } from "../models";
 
 export type SimplePointType = "Tap" | "CattleGrid" | "Parking" | "OpenGate" | "ClosedGate" | "Block" | "PicnicSite" | "Bench"
@@ -73,6 +75,7 @@ export class PoiService {
     private readonly imageAttributinoService = inject(ImageAttributionService);
     private readonly shareUrlsService = inject(ShareUrlsService);
     private readonly httpPoiService = inject(HttpPoiService);
+    private readonly busStopsService = inject(BusStopsService);
     private readonly store = inject(Store);
 
     public initialize() {
@@ -287,6 +290,24 @@ export class PoiService {
         }
     }
 
+    public readonly busStops = signal<GeoJSON.Feature<GeoJSON.Point, PoiProperties>[]>([]);
+
+    /**
+     * Bus stops are too dense to show before {@link BusStopsService.MIN_ZOOM}, and loading them for a
+     * whole region would be too heavy anyway.
+     */
+    public async updateBusStops(bounds: Bounds, zoom: number) {
+        if (zoom < BusStopsService.MIN_ZOOM) {
+            this.busStops.set([]);
+            return;
+        }
+        try {
+            this.busStops.set(await this.busStopsService.getStops(bounds));
+        } catch (e) {
+            this.loggingService.error(`[POIs] Failed to load bus stops: ${(e as Error).message}`);
+        }
+    }
+
     public getPoisGeoJson(): GeoJSON.FeatureCollection<GeoJSON.Point, PoiProperties> {
         const state = this.store.selectSnapshot((s: ApplicationState) => s.layersState);
         const categoires = state.visiblePoisCategories;
@@ -298,10 +319,11 @@ export class PoiService {
         }
         const tilePois = this.getPoisFromTiles();
         const httpPois = state.visibleHttpPois ? this.httpPois() : [];
+        const busStops = state.visibleBusStops ? this.busStops() : [];
         const allFeatures = [...tilePois, ...httpPois];
         return {
             type: "FeatureCollection",
-            features: this.filterFeatures(allFeatures, categoires)
+            features: [...this.filterFeatures(allFeatures, categoires), ...busStops]
         };
     }
 
@@ -397,6 +419,11 @@ export class PoiService {
                     const poi = await this.nakebService.getRoute(id);
                     this.poisCache.splice(0, 0, poi);
                     return poi;
+                }
+                case BusStopsService.SOURCE: {
+                    const poi = await this.busStopsService.getStop(id);
+                    this.poisCache.splice(0, 0, poi);
+                    return cloneDeep(poi);
                 }
                 case "AmudAnan": {
                     const poi = this.httpPoiService.getFeatureById(id);

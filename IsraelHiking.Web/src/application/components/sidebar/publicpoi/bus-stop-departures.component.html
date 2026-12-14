@@ -1,0 +1,33 @@
+<div class="flex flex-col gap-2 mt-2">
+  <label class="flex flex-row items-center gap-2">
+    <span>{{resources.departuresOn}}</span>
+    <input #dateInput type="date" class="border border-gray-400 rounded px-2 py-1" [value]="date()"
+      (change)="setDate(dateInput.value); dateInput.value = date()" />
+  </label>
+  @if (estimateNotice() && !isLoading()) {
+  <span class="text-xs opacity-70">{{estimateNotice()}}</span>
+  }
+  @if (isLoading()) {
+  <mat-spinner diameter="24" class="self-center"></mat-spinner>
+  } @else if (hasError()) {
+  <p>{{resources.unableToLoadDepartures}}</p>
+  } @else if (lines().length === 0) {
+  <p>{{resources.noDeparturesOnThisDate}}</p>
+  } @else {
+  @for (line of lines(); track line.line + line.operator + line.destination) {
+  <div class="flex flex-col gap-1 border-t border-gray-300 pt-2">
+    <div class="flex flex-row items-center gap-2">
+      <span class="min-w-10 rounded px-1 text-center font-bold text-white" [style.background]="lineColor">{{line.line}}</span>
+      <span class="flex-1" [dir]="resources.getDirection(line.destination)">{{line.destination}}</span>
+    </div>
+    <span class="text-xs opacity-70">{{line.operator}}</span>
+    <div class="flex flex-row flex-wrap gap-x-3 gap-y-1 tabular-nums" dir="ltr">
+      @for (time of line.times; track $index) {
+      <span [class.opacity-40]="isPast(time)">{{formatTime(time)}}</span>
+      }
+    </div>
+  </div>
+  }
+  }
+  <a [href]="timetableSourceUrl" [target]="'_blank'" class="text-xs">{{resources.timetableByOpenBus}}</a>
+</div>
